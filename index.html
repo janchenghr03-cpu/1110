@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <title>展晟照明</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        --primary: #003060;
+        /* --bg: #ecf5ff; */
+        --bg: #d2e9ff;
+        --paper: #fff;
+        --cream: #fffaf4;
+        --shadow: 0 2px 8px rgba(0, 48, 96, 0.1);
+        --radius: 12px;
+        --font: "Microsoft JhengHei", system-ui, -apple-system, Segoe UI, Roboto,
+          Helvetica, Arial, "Noto Sans";
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font-family: var(--font);
+        color: var(--primary);
+      }
+
+      /* Page 切換（class 控制） */
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: flex;
+      }
+
+      .wrap {
+        min-height: 100dvh;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        flex-direction: column;
+      }
+      .card {
+        background: var(--paper);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 40px;
+        width: 100%;
+        max-width: 980px;
+      }
+      .narrow {
+        max-width: 420px;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0 0 12px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      .hint {
+        opacity: 0.7;
+        font-size: 14px;
+        margin: 0 0 8px;
+      }
+      label.b {
+        font-weight: 700;
+        display: block;
+        margin-bottom: 8px;
+      }
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      textarea,
+      select {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid var(--primary);
+        border-radius: 8px;
+        background: var(--cream);
+        color: var(--primary);
+        font: inherit;
+      }
+      textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+      .btn {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 14px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        color: #fff;
+        background: var(--primary);
+        cursor: pointer;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+      }
+      .btn.danger {
+        background: #ff4444;
+      }
+      .center {
+        text-align: center;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .space {
+        height: 20px;
+      }
+      .divider {
+        border-top: 2px solid var(--bg);
+        margin: 20px 0;
+      }
+      .pill {
+        display: inline-block;
+        background: var(--bg);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+      }
+      .iconbtn {
+        cursor: pointer;
+        display: inline-block;
+      }
+      .qrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .qnum {
+        width: 36px;
+        text-align: right;
+        font-weight: 700;
+      }
+      .icon-mini {
+        width: 32px;
+        height: 32px;
+        border: 2px solid var(--primary);
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        color: var(--primary);
+        cursor: pointer;
+      }
+      .icon-mini:hover {
+        filter: brightness(0.95);
+      }
+      .set-card {
+        background: var(--paper);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        padding: 18px;
+        border: 2px solid transparent;
+        width: 100%;
+      }
+      /* .set-card legend {
+        padding: 0 10px;
+        font-weight: 700;
+      }
+      fieldset {
+        border: 2px solid var(--primary);
+        border-radius: 12px;
+      } */
+      .set-title {
+        font-weight: 800;
+        margin: 0 0 8px;
+      }
+      .set-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* Loading 畫面 */
+      #page-loading {
+        background: var(--bg);
+        flex-direction: column;
+        gap: 20px;
+      }
+      .loading-box {
+        display: flex;
+        gap: 10px;
+      }
+      .loading-dot {
+        width: 20px;
+        height: 20px;
+        background: var(--primary);
+        border-radius: 4px;
+        animation: pulse 1.2s infinite ease-in-out;
+      }
+      .loading-dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .loading-dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      .response-title {
+        display: flex;
+        justify-content: space-between;
+      }
+      @media screen and (max-width: 720px) {
+        .response-title {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.25rem;
+        }
+      }
+      @keyframes pulse {
+        0%,
+        80%,
+        100% {
+          transform: scale(1);
+          opacity: 0.6;
+        }
+        40% {
+          transform: scale(1.6);
+          opacity: 1;
+        }
+      }
+
+      /* 題目滑入動畫（僅首次顯示時套用） */
+      .question-item {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: slideUp 0.6s ease-out forwards;
+      }
+      @keyframes slideUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ===== Loading（Firebase 失敗或尚未就緒） ===== -->
+    <section id="page-loading" class="page wrap active">
+      <div class="loading-box">
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+      </div>
+      <p style="font-size: 16px; opacity: 0.8">⚙️ 系統連線中，請稍候...</p>
+    </section>
+
+    <!-- ===== 前台：首頁（暱稱顯示用） ===== -->
+    <section id="page-welcome" class="page wrap">
+      <div class="card narrow center">
+        <div class="iconbtn" id="welcome-secret" title="點三下開啟管理登入">
+          <svg
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            style="margin: 0 auto 16px; display: block"
+          >
+            <path
+              d="M12 12c3.314 0 6-2.686 6-6S15.314 0 12 0 6 2.686 6 6s2.686 6 6 6Zm0 3c-4.418 0-8 2.239-8 5v2h16v-2c0-2.761-3.582-5-8-5Z"
+              fill="#003060"
+            />
+          </svg>
+        </div>
+        <h1>歡迎加入展晟照明！</h1>
+        <div class="space"></div>
+        <label class="b">請輸入您的暱稱</label>
+        <input id="nickname" type="text" placeholder="輸入暱稱" />
+        <div class="space"></div>
+        <button id="startFill" class="btn" disabled>開始填答</button>
+      </div>
+    </section>
+
+    <!-- ===== 前台：題目作答 ===== -->
+    <section id="page-questions" class="page wrap">
+      <div class="card">
+        <div
+          class="center"
+          style="
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--bg);
+          "
+        >
+          <h2 id="answeringTitle"></h2>
+          <div class="pill">目前應用題型：<span id="activeSetName"></span></div>
+        </div>
+        <div id="questionList"></div>
+        <div class="space"></div>
+        <button id="submitAnswers" class="btn">提交答案</button>
+
+        <!-- <div class="divider"></div> -->
+        <!-- <div class="row">
+          <button id="clearAnon" class="btn ghost">清除本機使用者資料</button>
+          <button id="gotoLogin" class="btn ghost">管理員登入</button>
+        </div> -->
+      </div>
+    </section>
+
+    <!-- ===== 前台：提交成功 ===== -->
+    <section id="page-success" class="page wrap">
+      <div class="card narrow center">
+        <h2>提交成功！</h2>
+        <p class="hint">感謝您的填答</p>
+        <div class="space"></div>
+        <button id="backHome" class="btn">返回首頁</button>
+      </div>
+    </section>
+
+    <!-- ===== 後台：登入 ===== -->
+    <section id="page-login" class="page wrap">
+      <div class="card narrow">
+        <h2 class="center">管理員登入</h2>
+        <div class="space"></div>
+        <label class="b">Email</label>
+        <input id="adminEmail" type="email" placeholder="admin@example.com" />
+        <label class="b">密碼</label>
+        <input id="adminPass" type="password" placeholder="••••••••" />
+        <div class="space"></div>
+        <button id="adminLogin" class="btn">登入</button>
+        <div class="space"></div>
+        <button id="backToUser" class="btn ghost">回到使用者頁</button>
+      </div>
+    </section>
+
+    <!-- ===== 後台：題型列表 ===== -->
+    <section id="page-admin-list" class="page wrap">
+      <div class="card">
+        <div
+          class="row"
+          style="
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+          "
+        >
+          <h2>題型列表</h2>
+          <div class="row" style="gap: 10px">
+            <button id="createNewSet" class="btn">新增題型</button>
+            <button id="adminLogout" class="btn ghost">登出</button>
+          </div>
+        </div>
+        <div class="pill">
+          目前套用題型：<span id="adminActiveName">（未設定）</span>
+        </div>
+        <div class="divider"></div>
+        <div id="setList" class="row" style="align-items: stretch"></div>
+      </div>
+    </section>
+
+    <!-- ===== 後台：題型編輯 ===== -->
+    <section id="page-admin-edit" class="page wrap">
+      <div class="card">
+        <div
+          class="row"
+          style="
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+          "
+        >
+          <h2>編輯題型</h2>
+          <div class="row" style="gap: 10px">
+            <button id="backToList" class="btn ghost">返回列表</button>
+          </div>
+        </div>
+
+        <label class="b">題型名稱</label>
+        <input id="editSetName" type="text" placeholder="輸入或修改題型名稱" />
+
+        <div
+          class="row"
+          style="
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+          "
+        >
+          <label class="b" style="margin: 0">題目（至少一題）</label>
+          <button id="editAddQuestionBtn" class="icon-mini" title="新增一題">
+            ＋
+          </button>
+        </div>
+        <div id="editQuestionInputs"></div>
+
+        <div class="row" style="margin-top: 8px">
+          <button id="saveEditedSet" class="btn">儲存題型</button>
+          <button id="applyThisSet" class="btn">套用為目前題型</button>
+          <button id="deleteSet" class="btn danger">刪除題型</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 後台：回應列表 ===== -->
+    <section id="page-admin-responses" class="page wrap">
+      <div class="card">
+        <div
+          class="row"
+          style="align-items: center; justify-content: space-between"
+        >
+          <h2>回應列表</h2>
+          <div class="row" style="gap: 10px">
+            <button id="backToSetListFromResponses" class="btn ghost">
+              返回列表
+            </button>
+          </div>
+        </div>
+        <div id="responseList"></div>
+      </div>
+    </section>
+
+    <!-- ===== JS ===== -->
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const pages = {
+        loading: $("page-loading"),
+        welcome: $("page-welcome"),
+        questions: $("page-questions"),
+        success: $("page-success"),
+        login: $("page-login"),
+        adminList: $("page-admin-list"),
+        adminEdit: $("page-admin-edit"),
+        adminResponses: $("page-admin-responses"),
+      };
+      const show = (key) => {
+        Object.values(pages).forEach((p) => p.classList.remove("active"));
+        pages[key].classList.add("active");
+      };
+      const escapeHtml = (s = "") =>
+        s.replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#039;",
+            }[c])
+        );
+
+      // 匿名 ID 管理
+      function ensureAnonId() {
+        let uid = localStorage.getItem("anonUserId");
+        if (!uid) {
+          uid = "user_" + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem("anonUserId", uid);
+        }
+        return uid;
+      }
+      let anonUserId = ensureAnonId();
+
+      // 全域狀態
+      let activeSet = null; // { id, name, questions[] }
+      let currentNickname = "";
+      let editingSetId = null;
+      let tapCount = 0,
+        tapTimer = null;
+      let hasAnimatedQuestions = false; // 題目滑入動畫是否已播過（只播第一次）
+
+      // 啟動（用 try/catch 保護整個 Firebase 初始化）
+      (async function boot() {
+        try {
+          const { initializeApp } = await import(
+            "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js"
+          );
+          const {
+            getAuth,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged,
+          } = await import(
+            "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js"
+          );
+          const {
+            getFirestore,
+            collection,
+            addDoc,
+            getDocs,
+            updateDoc,
+            deleteDoc,
+            doc,
+            getDoc,
+            setDoc,
+          } = await import(
+            "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js"
+          );
+
+          // =====!! 在此填入你的 Firebase 設定 !!=====
+          const firebaseConfig = {
+            apiKey: "AIzaSyCUdr26vPWGbWMtCTFo-ocHW1vgcj-AxGE",
+            authDomain: "new-76f65.firebaseapp.com",
+            projectId: "new-76f65",
+            storageBucket: "new-76f65.firebasestorage.app",
+            messagingSenderId: "404841788745",
+            appId: "1:404841788745:web:7a8de1e77a9cddfc8f5698",
+          };
+
+          // 初始化
+          let app, auth, db;
+          try {
+            app = initializeApp(firebaseConfig);
+          } catch (e) {
+            console.error("initializeApp 失敗", e);
+            show("loading");
+            return;
+          }
+          try {
+            auth = getAuth(app);
+          } catch (e) {
+            console.error("getAuth 失敗", e);
+            show("loading");
+            return;
+          }
+          try {
+            db = getFirestore(app);
+          } catch (e) {
+            console.error("getFirestore 失敗", e);
+            show("loading");
+            return;
+          }
+
+          // ===== 前台：首頁互動 =====
+          const nicknameInput = $("nickname");
+          const startBtn = $("startFill");
+          nicknameInput.addEventListener("input", () => {
+            startBtn.disabled = !nicknameInput.value.trim();
+          });
+
+          $("welcome-secret").addEventListener("click", () => {
+            tapCount++;
+            if (tapTimer) clearTimeout(tapTimer);
+            if (tapCount === 3) {
+              tapCount = 0;
+              show("login");
+              return;
+            }
+            tapTimer = setTimeout(() => (tapCount = 0), 1000);
+          });
+          // $("gotoLogin").addEventListener("click", () => show("login"));
+          $("backToUser").addEventListener("click", () => show("welcome"));
+          // $("clearAnon").addEventListener("click", () => {
+          //   if (confirm("確定要清除本機使用者資料嗎？")) {
+          //     localStorage.removeItem("anonUserId");
+          //     anonUserId = ensureAnonId();
+          //     alert("已重置匿名身份");
+          //   }
+          // });
+          $("backHome").addEventListener("click", () => show("welcome"));
+
+          startBtn.onclick = async () => {
+            currentNickname = nicknameInput.value.trim();
+            await loadActiveSet(db);
+            $("answeringTitle").textContent = `${currentNickname} 的回答`;
+            renderQuestionInputs({ animate: !hasAnimatedQuestions }); // 只第一次進入播放動畫
+            hasAnimatedQuestions = true;
+            show("questions");
+          };
+
+          // ===== 問卷提交 =====
+          $("submitAnswers").onclick = async () => {
+            if (!activeSet) {
+              alert("目前沒有啟用的題型");
+              return;
+            }
+            const answers = activeSet.questions.map((_, i) =>
+              (document.getElementById("ans_" + i)?.value || "").trim()
+            );
+            if (answers.some((a) => !a)) {
+              alert("請完整填寫所有題目");
+              return;
+            }
+            try {
+              await addDoc(
+                collection(db, "questionSets", activeSet.id, "responses"),
+                {
+                  userId: anonUserId,
+                  displayName: currentNickname || null,
+                  questionSetId: activeSet.id, // ✅ 明確記錄對應題型
+                  answers,
+                  timestamp: Date.now(),
+                }
+              );
+              show("success");
+            } catch (e) {
+              console.error("提交失敗", e);
+              alert("提交失敗，請稍後重試。");
+            }
+          };
+
+          // ===== 後台：登入 / 登出 =====
+          $("adminLogin").onclick = async () => {
+            const email = $("adminEmail").value.trim();
+            const pass = $("adminPass").value.trim();
+            try {
+              await signInWithEmailAndPassword(auth, email, pass);
+            } catch (e) {
+              console.error(e);
+              alert("登入失敗，請確認帳密與網路。");
+            }
+          };
+          $("adminLogout").onclick = async () => {
+            try {
+              await signOut(auth);
+              show("login");
+            } catch {}
+          };
+          onAuthStateChanged(auth, async (user) => {
+            if (user) {
+              await showSetList(db);
+            } else {
+              if ($("page-login").classList.contains("active")) show("login");
+            }
+          });
+
+          // ===== 題型：工具函式 =====
+          async function getActiveSetId(db) {
+            try {
+              const s = await getDoc(doc(db, "settings", "activeSet"));
+              return s.exists() ? s.data().active || null : null;
+            } catch (e) {
+              console.error("讀取 activeSet 失敗", e);
+              return null;
+            }
+          }
+
+          async function loadActiveSet(db) {
+            activeSet = null;
+            try {
+              const activeId = await getActiveSetId(db);
+              if (activeId) {
+                const ds = await getDoc(doc(db, "questionSets", activeId));
+                if (ds.exists()) activeSet = { id: activeId, ...ds.data() };
+              }
+              $("activeSetName").textContent = activeSet
+                ? activeSet.name
+                : "目前無啟用題型";
+            } catch (e) {
+              console.error("載入啟用題型失敗", e);
+              $("activeSetName").textContent = "目前無啟用題型";
+            }
+          }
+
+          function renderQuestionInputs({ animate }) {
+            const wrap = $("questionList");
+            wrap.innerHTML = "";
+            if (!activeSet) {
+              wrap.innerHTML = `<p class="hint">目前沒有啟用的題型，請通知管理員。</p>`;
+              $("submitAnswers").disabled = true;
+              return;
+            }
+            activeSet.questions.forEach((q, i) => {
+              const el = document.createElement("div");
+              if (animate) {
+                el.className = "question-item";
+                el.style.animationDelay = `${i * 0.25}s`; // 0.25s 間隔
+              }
+              el.innerHTML = `
+              <label class="b">${i + 1}. ${escapeHtml(q)}</label>
+              <p class="hint">（請輸入您的答案）</p>
+              <textarea id="ans_${i}" placeholder="請輸入您的答案"></textarea>
+              <div class="space"></div>
+            `;
+              wrap.appendChild(el);
+            });
+            $("submitAnswers").disabled = false;
+          }
+
+          // ===== 後台：題型列表頁 =====
+          $("createNewSet").onclick = () => {
+            editingSetId = null;
+            openEditorWith({ name: "", questions: [""] }); // 預設一題
+          };
+          $("backToList").onclick = () => showSetList(db);
+
+          async function showSetList(db) {
+            await loadActiveSet(db);
+            $("adminActiveName").textContent = activeSet
+              ? activeSet.name
+              : "（未設定）";
+            await renderSetList(db);
+            show("adminList");
+          }
+
+          async function renderSetList(db) {
+            const container = $("setList");
+            container.innerHTML = "";
+            let activeId = null;
+            try {
+              activeId = await getActiveSetId(db);
+            } catch {}
+            let snap;
+            try {
+              snap = await getDocs(collection(db, "questionSets"));
+            } catch (e) {
+              console.error("讀取題型清單失敗", e);
+              container.innerHTML = `<div class="hint">無法載入題型清單，請稍後再試。</div>`;
+              return;
+            }
+            if (snap.empty) {
+              container.innerHTML = `<div class="hint">尚無題型，請點右上「新增題型」。</div>`;
+              return;
+            }
+            for (const d of snap.docs) {
+              const data = d.data();
+              const inner = `
+              <div class="set-title">${escapeHtml(
+                data.name || "(未命名)"
+              )}</div>
+              <div class="hint">題目數：${(data.questions || []).length}</div>
+              <div class="space"></div>
+              <div class="set-actions">
+                <button class="btn" data-edit="${d.id}">編輯</button>
+                <button class="btn ghost" data-apply="${
+                  d.id
+                }">套用目前題型</button>
+                <button class="btn ghost" data-view="${d.id}">查看回應</button>
+              </div>
+            `;
+              let wrap;
+              if (activeId === d.id) {
+                wrap = document.createElement("div");
+                wrap.className = "set-card";
+                const content = document.createElement("div");
+                content.innerHTML = inner;
+                const targetText = document.createElement("span");
+                targetText.style.position = "absolute";
+                targetText.style.top = "0";
+                targetText.style.left = "1rem";
+                targetText.style.backgroundColor = "#003060";
+                targetText.style.color = "#FFF";
+                targetText.style.padding = "0.25rem";
+                targetText.style.borderRadius = "0.5rem";
+                targetText.style.transform = "translateY(-50%)";
+                targetText.innerText = "目前套用";
+                wrap.style.position = "relative";
+                wrap.style.border = "2px solid #003060";
+                wrap.appendChild(content);
+                wrap.appendChild(targetText);
+              } else {
+                wrap = document.createElement("div");
+                wrap.className = "set-card";
+                wrap.innerHTML = inner;
+              }
+              container.appendChild(wrap);
+            }
+            // 綁事件
+            container.querySelectorAll("[data-edit]").forEach((btn) => {
+              btn.addEventListener("click", async (e) => {
+                const id = e.currentTarget.getAttribute("data-edit");
+                try {
+                  const ds = await getDoc(doc(db, "questionSets", id));
+                  editingSetId = id;
+                  openEditorWith({
+                    id,
+                    ...(ds.data() || { name: "", questions: [""] }),
+                  });
+                } catch (err) {
+                  console.error("讀取題型失敗", err);
+                  alert("讀取題型失敗");
+                }
+              });
+            });
+            container.querySelectorAll("[data-apply]").forEach((btn) => {
+              btn.addEventListener("click", async (e) => {
+                const id = e.currentTarget.getAttribute("data-apply");
+                try {
+                  await setDoc(
+                    doc(db, "settings", "activeSet"),
+                    { active: id },
+                    { merge: true }
+                  );
+                  await showSetList(db);
+                  alert("已套用目前題型");
+                } catch (err) {
+                  console.error("套用題型失敗", err);
+                  alert("套用失敗，請稍後再試。");
+                }
+              });
+            });
+            container.querySelectorAll("[data-del]").forEach((btn) => {
+              btn.addEventListener("click", async (e) => {
+                const id = e.currentTarget.getAttribute("data-del");
+                try {
+                  const ds = await getDoc(doc(db, "questionSets", id));
+                  const name = ds.exists() ? ds.data().name || id : id;
+                  if (
+                    confirm(`確定要刪除題型「${name}」嗎？此動作無法復原！`)
+                  ) {
+                    const aId = await getActiveSetId(db);
+                    await deleteDoc(doc(db, "questionSets", id));
+                    if (aId === id) {
+                      await setDoc(
+                        doc(db, "settings", "activeSet"),
+                        { active: null },
+                        { merge: true }
+                      );
+                    }
+                    await showSetList(db);
+                    alert("已刪除題型");
+                  }
+                } catch (err) {
+                  console.error("刪除題型失敗", err);
+                  alert("刪除失敗，請稍後再試。");
+                }
+              });
+            });
+
+            container.querySelectorAll("[data-view]").forEach((btn) => {
+              btn.addEventListener("click", async (e) => {
+                const id = e.currentTarget.getAttribute("data-view");
+                await showResponsesForSet(db, id);
+              });
+            });
+          }
+
+          // ===== 後台：查看題型回應 =====
+          $("backToSetListFromResponses").onclick = () => showSetList(db);
+          async function showResponsesForSet(db, setId) {
+            const container = $("responseList");
+            container.innerHTML = `<p class="hint">載入中...</p>`;
+
+            try {
+              const setSnap = await getDoc(doc(db, "questionSets", setId));
+              if (!setSnap.exists()) {
+                container.innerHTML = `<p class="hint">找不到題型</p>`;
+                return;
+              }
+
+              const setData = setSnap.data();
+              const respSnap = await getDocs(
+                collection(db, "questionSets", setId, "responses")
+              );
+
+              if (respSnap.empty) {
+                container.innerHTML = `<p class="hint">目前沒有任何回應。</p>`;
+                show("adminResponses");
+                return;
+              }
+
+              let html = `<h3>題型名稱：${escapeHtml(setData.name)}</h3>`;
+              html += `<div class="divider"></div>`;
+
+              respSnap.forEach((docSnap) => {
+                const d = docSnap.data();
+                const ansHtml = d.answers
+                  .map(
+                    (a, i) =>
+                      `<div style="margin-top:0.5rem;margin-bottom:0.5rem;">
+              <div><b>${i + 1}. ${escapeHtml(
+                        setData.questions[i] || "(已刪除題目)"
+                      )}</b></div>
+              <div style="background:#ECF5FF; padding:8px; border-radius:6px;margin-top:0.5rem">${escapeHtml(
+                a
+              )}</div>
+            </div>`
+                  )
+                  .join("");
+
+                html += `
+  <div class="set-card" style="margin-bottom:16px; position:relative;">
+    <div class="response-title">
+      <div style="font-size:1.25rem;font-weight:bold;">
+        ${escapeHtml(d.displayName || d.userId || "(匿名)")}
+      </div>
+      <div class="hint" style="margin-bottom:10px;">
+        提交時間：${new Date(d.timestamp).toLocaleString("zh-TW")}
+      </div>
+    </div>
+    <hr style="border-color:#F8F8F8;" />
+    ${ansHtml}
+    <div class="space"></div>
+    <button class="btn danger" data-delresp="${
+      docSnap.id
+    }" data-set="${setId}">刪除此回應</button>
+  </div>
+`;
+              });
+
+              container.innerHTML = html;
+
+              // 綁定刪除事件
+              container.querySelectorAll("[data-delresp]").forEach((btn) => {
+                btn.addEventListener("click", async (e) => {
+                  const respId = e.currentTarget.getAttribute("data-delresp");
+                  const setId = e.currentTarget.getAttribute("data-set");
+                  if (!confirm("確定要刪除此回應嗎？")) return;
+                  try {
+                    await deleteDoc(
+                      doc(db, "questionSets", setId, "responses", respId)
+                    );
+                    alert("已刪除回應");
+                    await showResponsesForSet(db, setId); // 重新刷新列表
+                  } catch (err) {
+                    console.error("刪除回應失敗", err);
+                    alert("刪除失敗，請稍後再試。");
+                  }
+                });
+              });
+
+              show("adminResponses");
+            } catch (err) {
+              console.error("載入回應失敗", err);
+              container.innerHTML = `<p class="hint">載入回應失敗。</p>`;
+            }
+          }
+          // ===== 後台：題型編輯頁 =====
+          const nameInput = $("editSetName");
+          const qContainer = $("editQuestionInputs");
+          $("editAddQuestionBtn").onclick = () => addEditableRow("");
+
+          function addEditableRow(value) {
+            const row = document.createElement("div");
+            row.className = "qrow";
+            row.innerHTML = `
+            <div class="qnum"></div>
+            <input type="text" class="editQInput" value="${escapeHtml(
+              value
+            )}" placeholder="輸入題目文字" style="flex:1"/>
+            <button class="icon-mini qDel" title="刪除此題">－</button>
+          `;
+            row.querySelector(".qDel").onclick = () => {
+              const total = qContainer.querySelectorAll(".qrow").length;
+              if (total <= 1) {
+                alert("至少需保留一題，無法刪除。");
+                return;
+              }
+              const idx = [...qContainer.querySelectorAll(".qrow")].indexOf(
+                row
+              );
+              if (confirm(`確定要刪除第 ${idx + 1} 題嗎？`)) {
+                row.remove();
+                renumber("#editQuestionInputs .qrow", ".qnum");
+              }
+            };
+            qContainer.appendChild(row);
+            renumber("#editQuestionInputs .qrow", ".qnum");
+          }
+          function renumber(rowSel, numSel) {
+            document
+              .querySelectorAll(rowSel)
+              .forEach(
+                (r, i) => (r.querySelector(numSel).textContent = i + 1 + ".")
+              );
+          }
+          function openEditorWith(setData) {
+            nameInput.value = setData.name || "";
+            qContainer.innerHTML = "";
+            const qs =
+              setData.questions && setData.questions.length > 0
+                ? setData.questions
+                : [""];
+            qs.forEach((q) => addEditableRow(q));
+            show("adminEdit");
+          }
+
+          $("saveEditedSet").onclick = async () => {
+            const name = nameInput.value.trim();
+            const qs = [
+              ...document.querySelectorAll("#editQuestionInputs .editQInput"),
+            ]
+              .map((i) => i.value.trim())
+              .filter(Boolean);
+            if (!name || qs.length === 0) {
+              alert("題型名稱與至少一題不可為空");
+              return;
+            }
+            try {
+              if (editingSetId) {
+                await updateDoc(doc(db, "questionSets", editingSetId), {
+                  name,
+                  questions: qs,
+                });
+              } else {
+                const ref = await addDoc(collection(db, "questionSets"), {
+                  name,
+                  questions: qs,
+                  createdAt: Date.now(),
+                });
+                editingSetId = ref.id;
+              }
+              alert("題型已儲存");
+              await showSetList(db);
+            } catch (err) {
+              console.error("儲存題型失敗", err);
+              alert("儲存失敗，請稍後再試。");
+            }
+          };
+
+          $("applyThisSet").onclick = async () => {
+            if (!editingSetId) {
+              alert("請先儲存題型後再套用。");
+              return;
+            }
+            try {
+              await setDoc(
+                doc(db, "settings", "activeSet"),
+                { active: editingSetId },
+                { merge: true }
+              );
+              alert("已套用目前題型");
+              await showSetList(db);
+            } catch (err) {
+              console.error("套用失敗", err);
+              alert("套用失敗，請稍後再試。");
+            }
+          };
+
+          $("deleteSet").onclick = async () => {
+            if (!editingSetId) {
+              alert("尚未儲存的題型，無需刪除。");
+              return;
+            }
+            try {
+              const ds = await getDoc(doc(db, "questionSets", editingSetId));
+              const name = ds.exists()
+                ? ds.data().name || editingSetId
+                : editingSetId;
+              if (confirm(`確定要刪除題型「${name}」嗎？此動作無法復原！`)) {
+                const aId = await getActiveSetId(db);
+                await deleteDoc(doc(db, "questionSets", editingSetId));
+                if (aId === editingSetId) {
+                  await setDoc(
+                    doc(db, "settings", "activeSet"),
+                    { active: null },
+                    { merge: true }
+                  );
+                }
+                editingSetId = null;
+                alert("已刪除題型");
+                await showSetList(db);
+              }
+            } catch (err) {
+              console.error("刪除題型失敗", err);
+              alert("刪除失敗，請稍後再試。");
+            }
+          };
+
+          // 初始化 → 載入啟用題型 → 顯示首頁
+          await loadActiveSet(db);
+          show("welcome");
+        } catch (err) {
+          console.error(
+            "🔥 初始化階段錯誤（多半是 SDK 載入失敗或 config 無效）",
+            err
+          );
+          show("loading");
+        }
+      })();
+    </script>
+  </body>
+</html>
